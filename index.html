@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>8 белых прямоугольников с пикселями</title>
+  <style>
+    html,body{
+      height:100%;
+      margin:0;
+      background:#000;
+      overflow:hidden;
+    }
+
+    .grid-wrap{
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(4, auto);
+      grid-template-rows:repeat(2, auto);
+      gap:120px;
+    }
+
+    .box{
+      width:200px;
+      height:120px;
+      background:#000;
+      border:2px solid #fff;
+      box-sizing:border-box;
+      overflow:hidden;
+      position:relative;
+    }
+
+    canvas{
+      display:block;
+      width:100%;
+      height:100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-wrap">
+    <div class="grid">
+      <div class="box" data-link="page1.html"><canvas></canvas></div>
+      <div class="box" data-link="page2.html"><canvas></canvas></div>
+      <div class="box" data-link="page3.html"><canvas></canvas></div>
+      <div class="box" data-link="page4.html"><canvas></canvas></div>
+      <div class="box" data-link="page5.html"><canvas></canvas></div>
+      <div class="box" data-link="page6.html"><canvas></canvas></div>
+      <div class="box" data-link="page7.html"><canvas></canvas></div>
+      <div class="box" data-link="page8.html"><canvas></canvas></div>
+    </div>
+  </div>
+
+  <script>
+    function randomColor() {
+      const r = Math.floor(Math.random() * 256);
+      const g = Math.floor(Math.random() * 256);
+      const b = Math.floor(Math.random() * 256);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    const PIXEL_SIZE = 2; // увеличен размер «пикселя» вдвое
+
+    document.querySelectorAll('.box').forEach(box => {
+      const canvas = box.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+
+      canvas.width = box.clientWidth;
+      canvas.height = box.clientHeight;
+
+      const width = Math.floor(canvas.width / PIXEL_SIZE);
+      const height = Math.floor(canvas.height / PIXEL_SIZE);
+
+      const pixels = [];
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          pixels.push({
+            x: x * PIXEL_SIZE,
+            y: y * PIXEL_SIZE,
+            color: randomColor(),
+            nextChange: Date.now() + 1000 + Math.random() * 2000
+          });
+        }
+      }
+
+      function draw() {
+        const now = Date.now();
+        pixels.forEach(p => {
+          if (now >= p.nextChange) {
+            p.color = randomColor();
+            p.nextChange = now + 1000 + Math.random() * 2000;
+          }
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, PIXEL_SIZE, PIXEL_SIZE);
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      box.addEventListener('click', () => {
+        const link = box.getAttribute('data-link');
+        if (link) window.location.href = link;
+      });
+    });
+  </script>
+</body>
+</html>
